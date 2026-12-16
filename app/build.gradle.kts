@@ -20,6 +20,14 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    if (!file("src/main/res/values/firebase_applet_config.xml").exists()) {
+      resValue(
+        "string",
+        "firestore_database_id",
+        "ai-studio-android-streamxu-240bbdcb-4e18-4003-9bfa-8f9caee01d10"
+      )
+    }
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
