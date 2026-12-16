@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "StreamDestination": {
+      "title": "StreamDestination",
+      "description": "RTMP/RTMPS broadcast destination metadata without raw stream keys.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["YOUTUBE", "FACEBOOK", "TWITCH", "CUSTOM_RTMP"] },
+        "label": { "type": "string" },
+        "rtmpUrl": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "streamKeyAlias": { "type": "string" },
+        "hasStoredKey": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "platform", "label", "rtmpUrl", "enabled", "streamKeyAlias", "hasStoredKey", "createdAt", "updatedAt"]
+    },
+    "BroadcastScene": {
+      "title": "BroadcastScene",
+      "description": "Studio scene configuration including capture source, PiP bounds, chroma key, and virtual background.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "captureMode": { "type": "string", "enum": ["CAMERA_FRONT", "CAMERA_BACK", "SCREEN_ONLY", "SCREEN_PLUS_FACECAM", "GUEST_SPLIT"] },
+        "pipX": { "type": "number" },
+        "pipY": { "type": "number" },
+        "pipScale": { "type": "number" },
+        "chromaKeyEnabled": { "type": "boolean" },
+        "chromaColorHex": { "type": "string" },
+        "chromaSimilarity": { "type": "number" },
+        "chromaSmoothness": { "type": "number" },
+        "virtualBackgroundId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "captureMode", "pipX", "pipY", "pipScale", "chromaKeyEnabled", "chromaColorHex", "chromaSimilarity", "chromaSmoothness", "virtualBackgroundId", "createdAt", "updatedAt"]
+    },
+    "OverlayLayer": {
+      "title": "OverlayLayer",
+      "description": "Scene overlay layer (logo watermark, text ticker, image, video loop, or pinned comment).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sceneId": { "type": "string" },
+        "overlayType": { "type": "string", "enum": ["LOGO", "TEXT", "IMAGE", "VIDEO", "PINNED_CHAT"] },
+        "label": { "type": "string" },
+        "textContent": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "scale": { "type": "number" },
+        "opacity": { "type": "number" },
+        "visible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "sceneId", "overlayType", "label", "textContent", "mediaUri", "posX", "posY", "scale", "opacity", "visible", "createdAt", "updatedAt"]
+    },
+    "ScheduledStream": {
+      "title": "ScheduledStream",
+      "description": "Scheduled live broadcast with reminder settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "platformSummary": { "type": "string" },
+        "scheduledEpochMs": { "type": "integer" },
+        "notifyMinutesBefore": { "type": "integer" },
+        "status": { "type": "string", "enum": ["UPCOMING", "LIVE", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "platformSummary", "scheduledEpochMs", "notifyMinutesBefore", "status", "createdAt", "updatedAt"]
+    },
+    "StreamSessionAnalytics": {
+      "title": "StreamSessionAnalytics",
+      "description": "Recorded telemetry summary for a completed broadcast session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "platforms": { "type": "array" },
+        "durationSeconds": { "type": "integer" },
+        "avgFps": { "type": "number" },
+        "peakBitrateKbps": { "type": "integer" },
+        "droppedFrames": { "type": "integer" },
+        "peakViewers": { "type": "integer" },
+        "peakTempCelsius": { "type": "number" },
+        "batteryDeltaPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "platforms", "durationSeconds", "avgFps", "peakBitrateKbps", "droppedFrames", "peakViewers", "peakTempCelsius", "batteryDeltaPercent", "createdAt", "updatedAt"]
+    },
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "User encoder, audio DSP, orientation, privacy, and theme configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "resolution": { "type": "string", "enum": ["360p", "480p", "720p", "1080p", "4K"] },
+        "fps": { "type": "integer" },
+        "videoCodec": { "type": "string", "enum": ["H264", "HEVC"] },
+        "bitrateKbps": { "type": "integer" },
+        "abrEnabled": { "type": "boolean" },
+        "autoReconnect": { "type": "boolean" },
+        "streamDelaySec": { "type": "integer" },
+        "orientation": { "type": "string", "enum": ["PORTRAIT", "LANDSCAPE", "AUTO"] },
+        "micVolume": { "type": "number" },
+        "systemAudioVolume": { "type": "number" },
+        "bgmVolume": { "type": "number" },
+        "masterVolume": { "type": "number" },
+        "noiseCancellation": { "type": "boolean" },
+        "echoCancellation": { "type": "boolean" },
+        "darkTheme": { "type": "boolean" },
+        "privacyBlurPreview": { "type": "boolean" },
+        "twitchChannel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "resolution", "fps", "videoCodec", "bitrateKbps", "abrEnabled", "autoReconnect", "streamDelaySec", "orientation", "micVolume", "systemAudioVolume", "bgmVolume", "masterVolume", "noiseCancellation", "echoCancellation", "darkTheme", "privacyBlurPreview", "twitchChannel", "createdAt", "updatedAt"]
+    },
+    "GuestRoom": {
+      "title": "GuestRoom",
+      "description": "Co-host/remote guest signaling room coordinated by hostUid.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "ACTIVE", "ENDED"] },
+        "guestUid": { "type": "string" },
+        "guestName": { "type": "string" },
+        "guestAudioMuted": { "type": "boolean" },
+        "guestVideoEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["hostUid", "hostName", "roomCode", "status", "guestAudioMuted", "guestVideoEnabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/destinations/{destId}": {
+      "schema": { "$ref": "#/entities/StreamDestination" },
+      "description": "User's configured streaming platforms and custom RTMP destinations."
+    },
+    "/users/{userId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/BroadcastScene" },
+      "description": "User's studio broadcast scenes."
+    },
+    "/users/{userId}/overlays/{overlayId}": {
+      "schema": { "$ref": "#/entities/OverlayLayer" },
+      "description": "User's scene overlays and watermarks."
+    },
+    "/users/{userId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduledStream" },
+      "description": "User's scheduled upcoming broadcasts."
+    },
+    "/users/{userId}/analytics/{sessionId}": {
+      "schema": { "$ref": "#/entities/StreamSessionAnalytics" },
+      "description": "User's historical broadcast session analytics."
+    },
+    "/users/{userId}/studio_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioSettings" },
+      "description": "User's studio encoder, audio, and privacy preferences."
+    },
+    "/guest_rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/GuestRoom" },
+      "description": "Remote guest broadcast coordination rooms."
+    }
+  }
+}

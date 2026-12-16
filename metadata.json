@@ -1,0 +1,6 @@
+{
+  "name": "StreamXUP",
+  "description": "Mobile live streaming studio with multi-platform RTMP broadcast, scene and overlay composition, pro audio mixing, hardware telemetry, and cloud backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

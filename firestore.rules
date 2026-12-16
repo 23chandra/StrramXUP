@@ -1,0 +1,269 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidDestination(data, userId) {
+      return data.userId == userId &&
+             data.platform in ['YOUTUBE', 'FACEBOOK', 'TWITCH', 'CUSTOM_RTMP'] &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 60 &&
+             data.rtmpUrl is string && data.rtmpUrl.size() >= 5 && data.rtmpUrl.size() <= 300 &&
+             data.enabled is bool &&
+             data.streamKeyAlias is string && data.streamKeyAlias.size() >= 1 && data.streamKeyAlias.size() <= 80 &&
+             data.hasStoredKey is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScene(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.captureMode in ['CAMERA_FRONT', 'CAMERA_BACK', 'SCREEN_ONLY', 'SCREEN_PLUS_FACECAM', 'GUEST_SPLIT'] &&
+             data.pipX is number && data.pipX >= 0.0 && data.pipX <= 1.0 &&
+             data.pipY is number && data.pipY >= 0.0 && data.pipY <= 1.0 &&
+             data.pipScale is number && data.pipScale >= 0.1 && data.pipScale <= 0.6 &&
+             data.chromaKeyEnabled is bool &&
+             data.chromaColorHex is string && data.chromaColorHex.size() >= 4 && data.chromaColorHex.size() <= 10 &&
+             data.chromaSimilarity is number && data.chromaSimilarity >= 0.0 && data.chromaSimilarity <= 1.0 &&
+             data.chromaSmoothness is number && data.chromaSmoothness >= 0.0 && data.chromaSmoothness <= 1.0 &&
+             data.virtualBackgroundId is string && data.virtualBackgroundId.size() <= 80 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOverlay(data, userId) {
+      return data.userId == userId &&
+             data.sceneId is string && data.sceneId.size() >= 1 && data.sceneId.size() <= 128 &&
+             data.overlayType in ['LOGO', 'TEXT', 'IMAGE', 'VIDEO', 'PINNED_CHAT'] &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 60 &&
+             data.textContent is string && data.textContent.size() <= 200 &&
+             data.mediaUri is string && data.mediaUri.size() <= 500 &&
+             data.posX is number && data.posX >= 0.0 && data.posX <= 1.0 &&
+             data.posY is number && data.posY >= 0.0 && data.posY <= 1.0 &&
+             data.scale is number && data.scale >= 0.1 && data.scale <= 1.0 &&
+             data.opacity is number && data.opacity >= 0.0 && data.opacity <= 1.0 &&
+             data.visible is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSchedule(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.platformSummary is string && data.platformSummary.size() >= 1 && data.platformSummary.size() <= 100 &&
+             data.scheduledEpochMs is int && data.scheduledEpochMs > 0 &&
+             data.notifyMinutesBefore is int && data.notifyMinutesBefore >= 0 && data.notifyMinutesBefore <= 1440 &&
+             data.status in ['UPCOMING', 'LIVE', 'COMPLETED', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAnalytics(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.platforms is list && data.platforms.size() <= 10 &&
+             (data.platforms.size() == 0 || data.platforms[0] is string) &&
+             data.durationSeconds is int && data.durationSeconds >= 0 &&
+             data.avgFps is number && data.avgFps >= 0.0 && data.avgFps <= 120.0 &&
+             data.peakBitrateKbps is int && data.peakBitrateKbps >= 0 &&
+             data.droppedFrames is int && data.droppedFrames >= 0 &&
+             data.peakViewers is int && data.peakViewers >= 0 &&
+             data.peakTempCelsius is number && data.peakTempCelsius >= 0.0 && data.peakTempCelsius <= 120.0 &&
+             data.batteryDeltaPercent is int && data.batteryDeltaPercent >= -100 && data.batteryDeltaPercent <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudioSettings(data, userId) {
+      return data.userId == userId &&
+             data.resolution in ['360p', '480p', '720p', '1080p', '4K'] &&
+             data.fps in [24, 30, 60] &&
+             data.videoCodec in ['H264', 'HEVC'] &&
+             data.bitrateKbps is int && data.bitrateKbps >= 500 && data.bitrateKbps <= 35000 &&
+             data.abrEnabled is bool &&
+             data.autoReconnect is bool &&
+             data.streamDelaySec is int && data.streamDelaySec >= 0 && data.streamDelaySec <= 30 &&
+             data.orientation in ['PORTRAIT', 'LANDSCAPE', 'AUTO'] &&
+             data.micVolume is number && data.micVolume >= 0.0 && data.micVolume <= 1.5 &&
+             data.systemAudioVolume is number && data.systemAudioVolume >= 0.0 && data.systemAudioVolume <= 1.5 &&
+             data.bgmVolume is number && data.bgmVolume >= 0.0 && data.bgmVolume <= 1.5 &&
+             data.masterVolume is number && data.masterVolume >= 0.0 && data.masterVolume <= 1.5 &&
+             data.noiseCancellation is bool &&
+             data.echoCancellation is bool &&
+             data.darkTheme is bool &&
+             data.privacyBlurPreview is bool &&
+             data.twitchChannel is string && data.twitchChannel.size() <= 64 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGuestRoom(data, roomCode) {
+      return data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 60 &&
+             data.roomCode == roomCode &&
+             data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 16 &&
+             data.roomCode.matches('^[A-Z0-9]+$') &&
+             data.status in ['OPEN', 'ACTIVE', 'ENDED'] &&
+             (!('guestUid' in data) || (data.guestUid is string && data.guestUid.size() <= 128)) &&
+             (!('guestName' in data) || (data.guestName is string && data.guestName.size() <= 60)) &&
+             data.guestAudioMuted is bool &&
+             data.guestVideoEnabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      match /destinations/{destId} {
+        allow get: if isOwner(userId) && isValidId(destId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(destId) &&
+                         incoming().keys().hasAll(['userId', 'platform', 'label', 'rtmpUrl', 'enabled', 'streamKeyAlias', 'hasStoredKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'platform', 'label', 'rtmpUrl', 'enabled', 'streamKeyAlias', 'hasStoredKey', 'createdAt', 'updatedAt']) &&
+                         isValidDestination(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(destId) &&
+                         isValidDestination(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['platform', 'label', 'rtmpUrl', 'enabled', 'streamKeyAlias', 'hasStoredKey', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(destId);
+      }
+
+      match /scenes/{sceneId} {
+        allow get: if isOwner(userId) && isValidId(sceneId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(sceneId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'captureMode', 'pipX', 'pipY', 'pipScale', 'chromaKeyEnabled', 'chromaColorHex', 'chromaSimilarity', 'chromaSmoothness', 'virtualBackgroundId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'captureMode', 'pipX', 'pipY', 'pipScale', 'chromaKeyEnabled', 'chromaColorHex', 'chromaSimilarity', 'chromaSmoothness', 'virtualBackgroundId', 'createdAt', 'updatedAt']) &&
+                         isValidScene(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(sceneId) &&
+                         isValidScene(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'captureMode', 'pipX', 'pipY', 'pipScale', 'chromaKeyEnabled', 'chromaColorHex', 'chromaSimilarity', 'chromaSmoothness', 'virtualBackgroundId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(sceneId);
+      }
+
+      match /overlays/{overlayId} {
+        allow get: if isOwner(userId) && isValidId(overlayId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(overlayId) &&
+                         incoming().keys().hasAll(['userId', 'sceneId', 'overlayType', 'label', 'textContent', 'mediaUri', 'posX', 'posY', 'scale', 'opacity', 'visible', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sceneId', 'overlayType', 'label', 'textContent', 'mediaUri', 'posX', 'posY', 'scale', 'opacity', 'visible', 'createdAt', 'updatedAt']) &&
+                         isValidOverlay(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(overlayId) &&
+                         isValidOverlay(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sceneId', 'overlayType', 'label', 'textContent', 'mediaUri', 'posX', 'posY', 'scale', 'opacity', 'visible', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(overlayId);
+      }
+
+      match /schedules/{scheduleId} {
+        allow get: if isOwner(userId) && isValidId(scheduleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(scheduleId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'platformSummary', 'scheduledEpochMs', 'notifyMinutesBefore', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'platformSummary', 'scheduledEpochMs', 'notifyMinutesBefore', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidSchedule(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(scheduleId) &&
+                         isValidSchedule(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'COMPLETED' &&
+                         existing().status != 'CANCELLED' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'platformSummary', 'scheduledEpochMs', 'notifyMinutesBefore', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(scheduleId);
+      }
+
+      match /analytics/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'platforms', 'durationSeconds', 'avgFps', 'peakBitrateKbps', 'droppedFrames', 'peakViewers', 'peakTempCelsius', 'batteryDeltaPercent', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'platforms', 'durationSeconds', 'avgFps', 'peakBitrateKbps', 'droppedFrames', 'peakViewers', 'peakTempCelsius', 'batteryDeltaPercent', 'createdAt', 'updatedAt']) &&
+                         isValidAnalytics(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /studio_settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         incoming().keys().hasAll(['userId', 'resolution', 'fps', 'videoCodec', 'bitrateKbps', 'abrEnabled', 'autoReconnect', 'streamDelaySec', 'orientation', 'micVolume', 'systemAudioVolume', 'bgmVolume', 'masterVolume', 'noiseCancellation', 'echoCancellation', 'darkTheme', 'privacyBlurPreview', 'twitchChannel', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'resolution', 'fps', 'videoCodec', 'bitrateKbps', 'abrEnabled', 'autoReconnect', 'streamDelaySec', 'orientation', 'micVolume', 'systemAudioVolume', 'bgmVolume', 'masterVolume', 'noiseCancellation', 'echoCancellation', 'darkTheme', 'privacyBlurPreview', 'twitchChannel', 'createdAt', 'updatedAt']) &&
+                         isValidStudioSettings(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         isValidStudioSettings(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['resolution', 'fps', 'videoCodec', 'bitrateKbps', 'abrEnabled', 'autoReconnect', 'streamDelaySec', 'orientation', 'micVolume', 'systemAudioVolume', 'bgmVolume', 'masterVolume', 'noiseCancellation', 'echoCancellation', 'darkTheme', 'privacyBlurPreview', 'twitchChannel', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+    }
+
+    match /guest_rooms/{roomCode} {
+      allow get: if isSignedIn() && isValidId(roomCode);
+      allow list: if isSignedIn() && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidId(roomCode) &&
+                       incoming().hostUid == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['hostUid', 'hostName', 'roomCode', 'status', 'guestAudioMuted', 'guestVideoEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['hostUid', 'hostName', 'roomCode', 'status', 'guestUid', 'guestName', 'guestAudioMuted', 'guestVideoEnabled', 'createdAt', 'updatedAt']) &&
+                       isValidGuestRoom(incoming(), roomCode);
+      allow update: if isSignedIn() &&
+                       isValidId(roomCode) &&
+                       isValidGuestRoom(incoming(), roomCode) &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().roomCode == existing().roomCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       existing().status != 'ENDED' && (
+                         (request.auth.uid == existing().hostUid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'guestAudioMuted', 'guestVideoEnabled', 'updatedAt'])) ||
+                         ((request.auth.uid == existing().guestUid || (!('guestUid' in existing()) && incoming().guestUid == request.auth.uid)) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['guestUid', 'guestName', 'guestAudioMuted', 'guestVideoEnabled', 'status', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(roomCode) && existing().hostUid == request.auth.uid;
+    }
+  }
+}
